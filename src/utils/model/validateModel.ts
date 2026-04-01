@@ -146,6 +146,30 @@ function get3PFallbackSuggestion(model: string): string | undefined {
     return undefined
   }
   const lowerModel = model.toLowerCase()
+  if (lowerModel.includes('gpt-5.4')) {
+    return lowerModel.includes('/') ? 'openai/gpt-4.1' : 'gpt-5.2'
+  }
+  if (lowerModel.includes('gpt-5.3-codex')) {
+    return lowerModel.includes('/') ? 'openai/gpt-5.2-codex' : 'gpt-5.2-codex'
+  }
+  if (lowerModel.includes('gpt-5.2-codex')) {
+    return lowerModel.includes('/') ? 'openai/gpt-4.1' : 'gpt-5-codex'
+  }
+  if (lowerModel.includes('gpt-5.2-pro')) {
+    return lowerModel.includes('/') ? 'openai/gpt-5.2' : 'gpt-5.2'
+  }
+  if (lowerModel.includes('gpt-5.2')) {
+    return lowerModel.includes('/') ? 'openai/gpt-4.1' : 'gpt-5.1'
+  }
+  if (lowerModel.includes('gemini-3-pro-preview')) {
+    return 'gemini-2.5-pro'
+  }
+  if (lowerModel.includes('gemini-3.1-pro')) {
+    return lowerModel.includes('/') ? 'google/gemini-2.5-pro' : 'gemini-2.5-pro'
+  }
+  if (lowerModel.includes('gemini-3-pro')) {
+    return lowerModel.includes('/') ? 'google/gemini-2.5-pro' : 'gemini-2.5-pro'
+  }
   if (lowerModel.includes('opus-4-6') || lowerModel.includes('opus_4_6')) {
     return getModelStrings().opus41
   }

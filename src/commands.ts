@@ -51,6 +51,13 @@ const agentsPlatform =
     : null
 /* eslint-enable @typescript-eslint/no-require-imports */
 import securityReview from './commands/security-review.js'
+import cyber, {
+  findingReport,
+  harden,
+  pentestChecklist,
+  recon,
+  threatModel,
+} from './commands/cyber.js'
 import bughunter from './commands/bughunter/index.js'
 import terminalSetup from './commands/terminalSetup/index.js'
 import usage from './commands/usage/index.js'
@@ -173,6 +180,8 @@ import env from './commands/env/index.js'
 import exit from './commands/exit/index.js'
 import exportCommand from './commands/export/index.js'
 import model from './commands/model/index.js'
+import models from './commands/models/index.js'
+import provider from './commands/provider/index.js'
 import tag from './commands/tag/index.js'
 import outputStyle from './commands/output-style/index.js'
 import remoteEnv from './commands/remote-env/index.js'
@@ -287,7 +296,9 @@ const COMMANDS = memoize((): Command[] => [
   memory,
   mobile,
   model,
+  models,
   outputStyle,
+  provider,
   remoteEnv,
   plugin,
   pr_comments,
@@ -307,7 +318,13 @@ const COMMANDS = memoize((): Command[] => [
   review,
   ultrareview,
   rewind,
+  cyber,
+  recon,
+  threatModel,
+  pentestChecklist,
   securityReview,
+  findingReport,
+  harden,
   terminalSetup,
   upgrade,
   extraUsage,

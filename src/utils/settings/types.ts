@@ -372,6 +372,19 @@ export const SettingsSchema = lazySchema(() =>
       permissions: PermissionsSchema()
         .optional()
         .describe('Tool usage permissions configuration'),
+      apiProvider: z
+        .enum([
+          'firstParty',
+          'bedrock',
+          'vertex',
+          'foundry',
+          'openai',
+          'gemini',
+        ])
+        .optional()
+        .describe(
+          'Persist the preferred API provider. Explicit environment flags still override this.',
+        ),
       model: z
         .string()
         .optional()

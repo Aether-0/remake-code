@@ -1,13 +1,12 @@
 {
-  "name": "claude-code-source-snapshot",
+  "name": "remake-code",
   "version": "2.1.87",
   "private": true,
-  "description": "Reconstructed Bun CLI workspace for the Claude Code source snapshot.",
+  "description": "Terminal agent for coding and authorized security workflows with Anthropic, OpenAI, and Gemini support.",
   "type": "module",
   "packageManager": "bun@1.3.11",
   "bin": {
-    "claude": "./cli",
-    "claude-source": "./cli"
+    "remake-code": "./cli"
   },
   "engines": {
     "bun": ">=1.3.11"

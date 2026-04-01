@@ -19,11 +19,41 @@ export async function getGhAuthStatus(): Promise<GhAuthStatus> {
   if (!ghPath) {
     return 'not_installed'
   }
-  const { exitCode } = await execa('gh', ['auth', 'token'], {
+  const { exitCode } = await execa(ghPath, ['auth', 'token'], {
     stdout: 'ignore',
     stderr: 'ignore',
     timeout: 5000,
     reject: false,
   })
   return exitCode === 0 ? 'authenticated' : 'not_authenticated'
+}
+
+/**
+ * Returns the active GitHub CLI token, if available.
+ * This reads from the user's existing gh auth state and does not persist
+ * anything into remake-code's own provider env file.
+ */
+export async function getGhAuthToken(): Promise<string | null> {
+  const ghPath = await which('gh')
+  if (!ghPath) {
+    return null
+  }
+
+  const { stdout, exitCode } = await execa(
+    ghPath,
+    ['auth', 'token', '--hostname', 'github.com'],
+    {
+      stdout: 'pipe',
+      stderr: 'ignore',
+      timeout: 5000,
+      reject: false,
+    },
+  )
+
+  if (exitCode !== 0) {
+    return null
+  }
+
+  const token = stdout.trim()
+  return token.length > 0 ? token : null
 }

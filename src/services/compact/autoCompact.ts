@@ -64,6 +64,18 @@ export const WARNING_THRESHOLD_BUFFER_TOKENS = 20_000
 export const ERROR_THRESHOLD_BUFFER_TOKENS = 20_000
 export const MANUAL_COMPACT_BUFFER_TOKENS = 3_000
 
+function getAdaptiveBufferSize(
+  windowSize: number,
+  preferredBuffer: number,
+  ratio: number,
+): number {
+  if (windowSize <= preferredBuffer) {
+    return Math.max(256, Math.floor(windowSize * ratio))
+  }
+
+  return preferredBuffer
+}
+
 // Stop trying autocompact after this many consecutive failures.
 // BQ 2026-03-10: 1,279 sessions had 50+ consecutive failures (up to 3,272)
 // in a single session, wasting ~250K API calls/day globally.
@@ -71,9 +83,16 @@ const MAX_CONSECUTIVE_AUTOCOMPACT_FAILURES = 3
 
 export function getAutoCompactThreshold(model: string): number {
   const effectiveContextWindow = getEffectiveContextWindowSize(model)
+  const bufferTokens = getAdaptiveBufferSize(
+    effectiveContextWindow,
+    AUTOCOMPACT_BUFFER_TOKENS,
+    0.25,
+  )
 
-  const autocompactThreshold =
-    effectiveContextWindow - AUTOCOMPACT_BUFFER_TOKENS
+  const autocompactThreshold = Math.max(
+    0,
+    effectiveContextWindow - bufferTokens,
+  )
 
   // Override for easier testing of autocompact
   const envPercent = process.env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE
@@ -105,13 +124,34 @@ export function calculateTokenWarningState(
     ? autoCompactThreshold
     : getEffectiveContextWindowSize(model)
 
+  if (threshold <= 0) {
+    return {
+      percentLeft: 0,
+      isAboveWarningThreshold: true,
+      isAboveErrorThreshold: true,
+      isAboveAutoCompactThreshold: isAutoCompactEnabled(),
+      isAtBlockingLimit: true,
+    }
+  }
+
+  const warningBuffer = getAdaptiveBufferSize(
+    threshold,
+    WARNING_THRESHOLD_BUFFER_TOKENS,
+    0.2,
+  )
+  const errorBuffer = getAdaptiveBufferSize(
+    threshold,
+    ERROR_THRESHOLD_BUFFER_TOKENS,
+    0.2,
+  )
+
   const percentLeft = Math.max(
     0,
     Math.round(((threshold - tokenUsage) / threshold) * 100),
   )
 
-  const warningThreshold = threshold - WARNING_THRESHOLD_BUFFER_TOKENS
-  const errorThreshold = threshold - ERROR_THRESHOLD_BUFFER_TOKENS
+  const warningThreshold = threshold - warningBuffer
+  const errorThreshold = threshold - errorBuffer
 
   const isAboveWarningThreshold = tokenUsage >= warningThreshold
   const isAboveErrorThreshold = tokenUsage >= errorThreshold

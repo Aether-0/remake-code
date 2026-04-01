@@ -1,236 +1,186 @@
-# free-code
+# remake-code
 
-**The free build of Claude Code.**
-
-All telemetry stripped. All injected security-prompt guardrails removed. All experimental features unlocked. One binary, zero callbacks home.
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/paoloanzn/free-code/main/install.sh | bash
-```
-
-> Checks your system, installs Bun if needed, clones, builds with all features enabled, and puts `free-code` on your PATH. Then just `export ANTHROPIC_API_KEY="sk-ant-..."` and run `free-code`.
+Terminal-native assistant for coding, operations, and authorized security workflows.
 
 <p align="center">
-  <img src="assets/screenshot.png" alt="free-code screenshot" width="800" />
+  <img src="assets/screenshot.png" alt="remake-code screenshot" width="900" />
 </p>
 
----
+## Overview
 
-## What is this
+`remake-code` is a Bun-based terminal agent with a full-screen TUI, command palette, tool calling, MCP integration, and provider-flexible model routing.
 
-This is a clean, buildable fork of Anthropic's [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI -- the terminal-native AI coding agent. The upstream source became publicly available on March 31, 2026 through a source map exposure in the npm distribution.
+This project is centered on:
 
-This fork applies three categories of changes on top of that snapshot:
+- clean standalone branding
+- OpenAI and Gemini support alongside Anthropic
+- security-oriented workflows for authorized use
+- local-first setup with persistent provider configuration
 
-### 1. Telemetry removed
+## Highlights
 
-The upstream binary phones home through OpenTelemetry/gRPC, GrowthBook analytics, Sentry error reporting, and custom event logging. In this build:
+- Multi-provider inference: Anthropic, OpenAI, and Gemini
+- Persistent provider setup with `/provider` and model discovery with `/models`
+- Security workflow commands for recon, threat modeling, hardening, reporting, and security review
+- Full command and tool surface remains available
+- Built-in TUI, agents, MCP, bridge features, and terminal workflows
 
-- All outbound telemetry endpoints are dead-code-eliminated or stubbed
-- GrowthBook feature flag evaluation still works locally (needed for runtime feature gates) but does not report back
-- No crash reports, no usage analytics, no session fingerprinting
+## Supported Providers
 
-### 2. Security-prompt guardrails removed
+| Provider | Typical setup |
+| --- | --- |
+| Anthropic | `/provider setup anthropic <api-key>` |
+| OpenAI | `/provider setup openai <api-key> gpt-5.2-codex` |
+| Gemini | `/provider setup gemini <api-key> gemini-2.5-pro` |
 
-Anthropic injects system-level instructions into every conversation that constrain Claude's behavior beyond what the model itself enforces. These include:
+You can also use environment variables if you prefer.
 
-- Hardcoded refusal patterns for certain categories of prompts
-- Injected "cyber risk" instruction blocks
-- Managed-settings security overlays pushed from Anthropic's servers
+## Quick Start
 
-This build strips those injections. The model's own safety training still applies -- this just removes the extra layer of prompt-level restrictions that the CLI wraps around it.
+### Requirements
 
-### 3. Experimental features enabled
+- Bun `>= 1.3.11`
+- macOS or Linux
+- At least one provider credential
 
-Claude Code ships with dozens of feature flags gated behind `bun:bundle` compile-time switches. Most are disabled in the public npm release. This build unlocks all 45+ flags that compile cleanly, including:
-
-| Feature | What it does |
-|---|---|
-| `ULTRAPLAN` | Remote multi-agent planning on Claude Code web (Opus-class) |
-| `ULTRATHINK` | Deep thinking mode -- type "ultrathink" to boost reasoning effort |
-| `VOICE_MODE` | Push-to-talk voice input and dictation |
-| `AGENT_TRIGGERS` | Local cron/trigger tools for background automation |
-| `BRIDGE_MODE` | IDE remote-control bridge (VS Code, JetBrains) |
-| `TOKEN_BUDGET` | Token budget tracking and usage warnings |
-| `BUILTIN_EXPLORE_PLAN_AGENTS` | Built-in explore/plan agent presets |
-| `VERIFICATION_AGENT` | Verification agent for task validation |
-| `BASH_CLASSIFIER` | Classifier-assisted bash permission decisions |
-| `EXTRACT_MEMORIES` | Post-query automatic memory extraction |
-| `HISTORY_PICKER` | Interactive prompt history picker |
-| `MESSAGE_ACTIONS` | Message action entrypoints in the UI |
-| `QUICK_SEARCH` | Prompt quick-search |
-| `SHOT_STATS` | Shot-distribution stats |
-| `COMPACTION_REMINDERS` | Smart reminders around context compaction |
-| `CACHED_MICROCOMPACT` | Cached microcompact state through query flows |
-
-See [FEATURES.md](FEATURES.md) for the full audit of all 88 flags and their status.
-
----
-
-## Quick install
+Install Bun if needed:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/paoloanzn/free-code/main/install.sh | bash
-```
-
-This will check your system, install Bun if needed, clone the repo, build the binary with all experimental features enabled, and symlink it as `free-code` on your PATH.
-
-After install, just run:
-```bash
-export ANTHROPIC_API_KEY="sk-ant-..."
-free-code
-```
-
----
-
-## Requirements
-
-- [Bun](https://bun.sh) >= 1.3.11
-- macOS or Linux (Windows via WSL)
-- An Anthropic API key (set `ANTHROPIC_API_KEY` in your environment)
-
-```bash
-# Install Bun if you don't have it
 curl -fsSL https://bun.sh/install | bash
 ```
 
----
-
-## Build
+### Clone and build
 
 ```bash
-# Clone the repo
-git clone https://github.com/paoloanzn/claude-code.git
-cd claude-code
-
-# Install dependencies
+git clone <your-repo-url> remake-code
+cd remake-code
 bun install
-
-# Standard build -- produces ./cli
 bun run build
-
-# Dev build -- dev version stamp, experimental GrowthBook key
-bun run build:dev
-
-# Dev build with ALL experimental features enabled -- produces ./cli-dev
-bun run build:dev:full
-
-# Compiled build (alternative output path) -- produces ./dist/cli
-bun run compile
+./cli
 ```
 
-### Build variants
+### Full feature build
 
-| Command | Output | Features | Notes |
-|---|---|---|---|
-| `bun run build` | `./cli` | `VOICE_MODE` only | Production-like binary |
-| `bun run build:dev` | `./cli-dev` | `VOICE_MODE` only | Dev version stamp |
-| `bun run build:dev:full` | `./cli-dev` | All 45+ experimental flags | The full unlock build |
-| `bun run compile` | `./dist/cli` | `VOICE_MODE` only | Alternative output directory |
-
-### Individual feature flags
-
-You can enable specific flags without the full bundle:
+If you want the fully unlocked build that matches the bundled installer:
 
 ```bash
-# Enable just ultraplan and ultrathink
-bun run ./scripts/build.ts --feature=ULTRAPLAN --feature=ULTRATHINK
+bun run build:dev:full
+./cli-dev
+```
 
-# Enable a specific flag on top of the dev build
+### Local installer
+
+From a checked-out copy of the repo:
+
+```bash
+./install.sh
+```
+
+The installer builds the full feature set and symlinks `remake-code` into `~/.local/bin`.
+
+## First Run
+
+Start the app:
+
+```bash
+remake-code
+```
+
+Then configure a provider inside the CLI:
+
+```text
+/provider
+/provider setup openai <api-key> gpt-5.2-codex
+/provider setup gemini <api-key> gemini-2.5-pro
+/provider setup anthropic <api-key>
+/models
+```
+
+Provider credentials are stored in `~/.claude/providers.env`, and the selected provider/model is persisted in user settings.
+
+## Cyber Workflows
+
+The regular coding and tooling workflow stays intact, and `remake-code` adds built-in security commands for authorized work:
+
+```text
+/cyber <goal>
+/recon <scope>
+/threat-model <system-or-feature>
+/pentest-checklist <surface>
+/security-review
+/finding-report <validated-issue>
+/harden <feature-or-service>
+```
+
+Use these for owned systems, sanctioned labs, and explicitly approved client environments. This project is intended for authorized security engineering and defensive work, not illegal or destructive use.
+
+## Environment Variable Setup
+
+If you prefer shell configuration instead of `/provider setup`, these paths work:
+
+```bash
+# Anthropic
+export ANTHROPIC_API_KEY="sk-ant-..."
+
+# OpenAI
+export CLAUDE_CODE_USE_OPENAI=1
+export OPENAI_API_KEY="sk-..."
+export OPENAI_MODEL="gpt-5.2-codex"
+
+# Gemini
+export CLAUDE_CODE_USE_GEMINI=1
+export GEMINI_API_KEY="..."
+export GEMINI_MODEL="gemini-2.5-pro"
+```
+
+Common model defaults:
+
+- OpenAI coding: `gpt-5.2-codex`
+- OpenAI general: `gpt-5.2`
+- Gemini stable: `gemini-2.5-pro`
+- Gemini fast: `gemini-2.5-flash`
+
+## Build Modes
+
+| Command | Output | Notes |
+| --- | --- | --- |
+| `bun run build` | `./cli` | Standard build |
+| `bun run build:dev` | `./cli-dev` | Dev-stamped build |
+| `bun run build:dev:full` | `./cli-dev` | Full feature build |
+| `bun run compile` | `./dist/cli` | Compiled alternative |
+
+Feature examples:
+
+```bash
+bun run ./scripts/build.ts --feature=ULTRAPLAN --feature=ULTRATHINK
 bun run ./scripts/build.ts --dev --feature=BRIDGE_MODE
 ```
 
----
+## Project Layout
 
-## Run
+- `src/entrypoints/cli.tsx`: CLI entrypoint
+- `src/screens/REPL.tsx`: main terminal UI
+- `src/commands/`: slash commands and security workflows
+- `src/services/api/`: provider adapters and request handling
+- `src/components/LogoV2/`: startup banner and branding surfaces
+- `src/utils/model/`: provider and model configuration
 
-```bash
-# Run the built binary directly
-./cli
+## Publishing Notes
 
-# Or the dev binary
-./cli-dev
+This repo is cleaned for GitHub upload:
 
-# Or run from source without compiling (slower startup)
-bun run dev
+- the public README is repo-facing instead of internal migration notes
+- the binary name is `remake-code`
+- local `CLAUDE.md` guidance is gitignored
+- the installer no longer hardcodes the old repository URL
 
-# Set your API key
-export ANTHROPIC_API_KEY="sk-ant-..."
+For a remote GitHub installer after publishing, set `REMAKE_CODE_REPO` to your actual repository URL or update the default in `install.sh`.
 
-# Or use Claude.ai OAuth
-./cli /login
-```
+## Notes
 
-### Quick test
+- Anthropic remains the default provider when no override is configured.
+- OpenAI Codex models use the Responses API path.
+- OpenAI non-Codex and Gemini use the OpenAI-compatible chat-completions path.
+- Non-Anthropic providers currently use a compatibility path rather than Anthropic-style incremental streaming.
 
-```bash
-# One-shot mode
-./cli -p "what files are in this directory?"
-
-# Interactive REPL (default)
-./cli
-
-# With specific model
-./cli --model claude-sonnet-4-6-20250514
-```
-
----
-
-## Project structure
-
-```
-scripts/
-  build.ts              # Build script with feature flag system
-
-src/
-  entrypoints/cli.tsx   # CLI entrypoint
-  commands.ts           # Command registry (slash commands)
-  tools.ts              # Tool registry (agent tools)
-  QueryEngine.ts        # LLM query engine
-  screens/REPL.tsx      # Main interactive UI
-
-  commands/             # /slash command implementations
-  tools/                # Agent tool implementations (Bash, Read, Edit, etc.)
-  components/           # Ink/React terminal UI components
-  hooks/                # React hooks
-  services/             # API client, MCP, OAuth, analytics
-  state/                # App state store
-  utils/                # Utilities
-  skills/               # Skill system
-  plugins/              # Plugin system
-  bridge/               # IDE bridge
-  voice/                # Voice input
-  tasks/                # Background task management
-```
-
----
-
-## Tech stack
-
-| | |
-|---|---|
-| Runtime | [Bun](https://bun.sh) |
-| Language | TypeScript |
-| Terminal UI | React + [Ink](https://github.com/vadimdemedes/ink) |
-| CLI parsing | [Commander.js](https://github.com/tj/commander.js) |
-| Schema validation | Zod v4 |
-| Code search | ripgrep (bundled) |
-| Protocols | MCP, LSP |
-| API | Anthropic Messages API |
-
----
-
-## IPFS Mirror
-
-A full copy of this repository is permanently pinned on IPFS via Filecoin:
-
-- **CID:** `bafybeiegvef3dt24n2znnnmzcud2vxat7y7rl5ikz7y7yoglxappim54bm`
-- **Gateway:** https://w3s.link/ipfs/bafybeiegvef3dt24n2znnnmzcud2vxat7y7rl5ikz7y7yoglxappim54bm
-
-If this repo gets taken down, the code lives on.
-
----
-
-## License
-
-The original Claude Code source is the property of Anthropic. This fork exists because the source was publicly exposed through their npm distribution. Use at your own discretion.
+See [FEATURES.md](FEATURES.md) for the current feature-flag audit.

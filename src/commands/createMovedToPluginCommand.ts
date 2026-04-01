@@ -6,6 +6,9 @@ type Options = {
   name: string
   description: string
   progressMessage: string
+  aliases?: string[]
+  argumentHint?: string
+  whenToUse?: string
   pluginName: string
   pluginCommand: string
   /**
@@ -23,6 +26,9 @@ export function createMovedToPluginCommand({
   name,
   description,
   progressMessage,
+  aliases,
+  argumentHint,
+  whenToUse,
   pluginName,
   pluginCommand,
   getPromptWhileMarketplaceIsPrivate,
@@ -30,7 +36,10 @@ export function createMovedToPluginCommand({
   return {
     type: 'prompt',
     name,
+    aliases,
     description,
+    argumentHint,
+    whenToUse,
     progressMessage,
     contentLength: 0, // Dynamic content
     userFacingName() {

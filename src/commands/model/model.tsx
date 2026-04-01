@@ -14,6 +14,7 @@ import { MODEL_ALIASES } from '../../utils/model/aliases.js';
 import { checkOpus1mAccess, checkSonnet1mAccess } from '../../utils/model/check1mAccess.js';
 import { getDefaultMainLoopModelSetting, isOpus1mMergeEnabled, renderDefaultModelSetting } from '../../utils/model/model.js';
 import { isModelAllowed } from '../../utils/model/modelAllowlist.js';
+import { getAPIProvider, getAPIProviderLabel, normalizeAPIProvider } from '../../utils/model/providers.js';
 import { validateModel } from '../../utils/model/validateModel.js';
 function ModelPickerWrapper(t0) {
   const $ = _c(17);
@@ -247,15 +248,16 @@ function ShowModelAndClose(t0) {
   const {
     onDone
   } = t0;
+  const apiProvider = getAPIProvider();
   const mainLoopModel = useAppState(_temp7);
   const mainLoopModelForSession = useAppState(_temp8);
   const effortValue = useAppState(_temp9);
   const displayModel = renderModelLabel(mainLoopModel);
   const effortInfo = effortValue !== undefined ? ` (effort: ${effortValue})` : "";
   if (mainLoopModelForSession) {
-    onDone(`Current model: ${chalk.bold(renderModelLabel(mainLoopModelForSession))} (session override from plan mode)\nBase model: ${displayModel}${effortInfo}`);
+    onDone(`Current provider: ${getAPIProviderLabel(apiProvider)}\nCurrent model: ${chalk.bold(renderModelLabel(mainLoopModelForSession))} (session override from plan mode)\nBase model: ${displayModel}${effortInfo}`);
   } else {
-    onDone(`Current model: ${displayModel}${effortInfo}`);
+    onDone(`Current provider: ${getAPIProviderLabel(apiProvider)}\nCurrent model: ${displayModel}${effortInfo}`);
   }
   return null;
 }
@@ -270,6 +272,7 @@ function _temp7(s) {
 }
 export const call: LocalJSXCommandCall = async (onDone, _context, args) => {
   args = args?.trim() || '';
+  const normalizedArgs = args.toLowerCase();
   if (COMMON_INFO_ARGS.includes(args)) {
     logEvent('tengu_model_command_inline_help', {
       args: args as AnalyticsMetadata_I_VERIFIED_THIS_IS_NOT_CODE_OR_FILEPATHS
@@ -277,7 +280,25 @@ export const call: LocalJSXCommandCall = async (onDone, _context, args) => {
     return <ShowModelAndClose onDone={onDone} />;
   }
   if (COMMON_HELP_ARGS.includes(args)) {
-    onDone('Run /model to open the model selection menu, or /model [modelName] to set the model.', {
+    onDone('Run /model to open the model selection menu, /model [modelName] to set the model, or /models to inspect available models and features.', {
+      display: 'system'
+    });
+    return;
+  }
+  if (args.startsWith('/')) {
+    onDone('Use /model [modelName] to set a model. Run /models separately to inspect available models and features.', {
+      display: 'system'
+    });
+    return;
+  }
+  if (normalizedArgs === 'github' || normalizedArgs === 'copilot' || normalizedArgs === 'github-models') {
+    onDone('GitHub/Copilot provider support was removed. Use /provider openai or /provider gemini, then /model <model-id>.', {
+      display: 'system'
+    });
+    return;
+  }
+  if (normalizeAPIProvider(normalizedArgs) !== undefined) {
+    onDone(`Use /provider ${normalizedArgs} to switch providers, or /models ${normalizedArgs} to inspect that provider's models. /model expects a model ID such as gpt-5.2-codex or gemini-2.5-pro.`, {
       display: 'system'
     });
     return;

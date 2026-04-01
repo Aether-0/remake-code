@@ -454,6 +454,7 @@ export async function getSystemPrompt(
   }
 
   const cwd = getCwd()
+
   const [skillToolCommands, outputStyleConfig, envInfo] = await Promise.all([
     getSkillToolCommands(cwd),
     getOutputStyleConfig(),

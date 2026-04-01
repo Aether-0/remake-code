@@ -14,9 +14,14 @@ import { logEvent } from '../services/analytics/index.js'
 import type { AnalyticsMetadata_I_VERIFIED_THIS_IS_NOT_CODE_OR_FILEPATHS } from '../services/analytics/metadata.js'
 import { getAPIMetadata } from '../services/api/claude.js'
 import { getAnthropicClient } from '../services/api/client.js'
+import { sideQueryOpenAICompatible } from '../services/api/openaiCompatible.js'
 import { getModelBetas, modelSupportsStructuredOutputs } from './betas.js'
 import { computeFingerprint } from './fingerprint.js'
 import { normalizeModelStringForAPI } from './model/model.js'
+import {
+  getAPIProvider,
+  isOpenAICompatibleProvider,
+} from './model/providers.js'
 
 type MessageParam = Anthropic.MessageParam
 type TextBlockParam = Anthropic.TextBlockParam
@@ -121,21 +126,6 @@ export async function sideQuery(opts: SideQueryOptions): Promise<BetaMessage> {
     stop_sequences,
   } = opts
 
-  const client = await getAnthropicClient({
-    maxRetries,
-    model,
-    source: 'side_query',
-  })
-  const betas = [...getModelBetas(model)]
-  // Add structured-outputs beta if using output_format and provider supports it
-  if (
-    output_format &&
-    modelSupportsStructuredOutputs(model) &&
-    !betas.includes(STRUCTURED_OUTPUTS_BETA_HEADER)
-  ) {
-    betas.push(STRUCTURED_OUTPUTS_BETA_HEADER)
-  }
-
   // Extract first user message text for fingerprint
   const messageText = extractFirstUserMessageText(messages)
 
@@ -165,6 +155,36 @@ export async function sideQuery(opts: SideQueryOptions): Promise<BetaMessage> {
         ? [{ type: 'text' as const, text: system }]
         : []),
   ].filter((block): block is TextBlockParam => block !== null)
+
+  if (isOpenAICompatibleProvider(getAPIProvider())) {
+    return (await sideQueryOpenAICompatible({
+      model,
+      system: systemBlocks.map(block => block.text).join('\n\n'),
+      messages,
+      tools,
+      toolChoice: tool_choice,
+      outputFormat: output_format,
+      maxTokens: max_tokens,
+      signal,
+      temperature,
+      stopSequences: stop_sequences,
+    })) as unknown as BetaMessage
+  }
+
+  const client = await getAnthropicClient({
+    maxRetries,
+    model,
+    source: 'side_query',
+  })
+  const betas = [...getModelBetas(model)]
+  // Add structured-outputs beta if using output_format and provider supports it
+  if (
+    output_format &&
+    modelSupportsStructuredOutputs(model) &&
+    !betas.includes(STRUCTURED_OUTPUTS_BETA_HEADER)
+  ) {
+    betas.push(STRUCTURED_OUTPUTS_BETA_HEADER)
+  }
 
   let thinkingConfig: BetaThinkingConfigParam | undefined
   if (thinking === false) {

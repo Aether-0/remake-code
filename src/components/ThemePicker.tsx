@@ -114,6 +114,12 @@ export function ThemePicker(t0) {
       label: "Auto (match terminal)",
       value: "auto" as const
     }] : []), {
+      label: "Cyber mode",
+      value: "cyber"
+    }, {
+      label: "Evil mode",
+      value: "evil"
+    }, {
       label: "Dark mode",
       value: "dark"
     }, {
@@ -125,6 +131,12 @@ export function ThemePicker(t0) {
     }, {
       label: "Light mode (colorblind-friendly)",
       value: "light-daltonized"
+    }, {
+      label: "Cyber mode (ANSI colors only)",
+      value: "cyber-ansi"
+    }, {
+      label: "Evil mode (ANSI colors only)",
+      value: "evil-ansi"
     }, {
       label: "Dark mode (ANSI colors only)",
       value: "dark-ansi"
@@ -147,7 +159,7 @@ export function ThemePicker(t0) {
   }
   let t12;
   if ($[10] === Symbol.for("react.memo_cache_sentinel")) {
-    t12 = <Text bold={true}>Choose the text style that looks best with your terminal</Text>;
+    t12 = <Text bold={true}>Choose the console skin for your security lab</Text>;
     $[10] = t12;
   } else {
     t12 = $[10];

@@ -1744,10 +1744,14 @@ function teammateModelDisplayString(value: string | null | undefined): string {
 }
 const THEME_LABELS: Record<string, string> = {
   auto: 'Auto (match terminal)',
+  cyber: 'Cyber mode',
+  evil: 'Evil mode',
   dark: 'Dark mode',
   light: 'Light mode',
   'dark-daltonized': 'Dark mode (colorblind-friendly)',
   'light-daltonized': 'Light mode (colorblind-friendly)',
+  'cyber-ansi': 'Cyber mode (ANSI colors only)',
+  'evil-ansi': 'Evil mode (ANSI colors only)',
   'dark-ansi': 'Dark mode (ANSI colors only)',
   'light-ansi': 'Light mode (ANSI colors only)'
 };

@@ -14,7 +14,12 @@ import {
 } from '../modelCost.js'
 import { getSettings_DEPRECATED } from '../settings/settings.js'
 import { checkOpus1mAccess, checkSonnet1mAccess } from './check1mAccess.js'
-import { getAPIProvider } from './providers.js'
+import {
+  getAPIProvider,
+  getNonAnthropicProviderLabel,
+  getProviderModelPresets,
+  isOpenAICompatibleProvider,
+} from './providers.js'
 import { isModelAllowed } from './modelAllowlist.js'
 import {
   getCanonicalName,
@@ -24,10 +29,12 @@ import {
   getDefaultHaikuModel,
   getDefaultMainLoopModelSetting,
   getMarketingNameForModel,
+  getSmallFastModel,
   getUserSpecifiedModelSetting,
   isOpus1mMergeEnabled,
   getOpus46PricingSuffix,
   renderDefaultModelSetting,
+  renderModelName,
   type ModelSetting,
 } from './model.js'
 import { has1mContext } from '../context.js'
@@ -40,6 +47,58 @@ export type ModelOption = {
   label: string
   description: string
   descriptionForModel?: string
+}
+
+function getNonAnthropicProviderOptions(): ModelOption[] {
+  const provider = getAPIProvider()
+  if (!isOpenAICompatibleProvider(provider)) {
+    return []
+  }
+
+  const defaultModel = getDefaultMainLoopModelSetting()
+  const fastModel = getSmallFastModel()
+  const providerLabel = getNonAnthropicProviderLabel(provider)
+  const seen = new Set<string>()
+  const options: ModelOption[] = [
+    {
+      value: null,
+      label: 'Default (recommended)',
+      description: `Use the default ${providerLabel} model (currently ${renderModelName(String(defaultModel))})`,
+    },
+  ]
+
+  if (fastModel !== defaultModel) {
+    seen.add(fastModel)
+    options.push({
+      value: fastModel,
+      label: 'Fast model',
+      description: `Use ${renderModelName(fastModel)} for quicker responses`,
+      descriptionForModel: `${providerLabel} fast model (${fastModel})`,
+    })
+  }
+
+  seen.add(String(defaultModel))
+  options.push({
+    value: String(defaultModel),
+    label: 'Main model',
+    description: `Use ${renderModelName(String(defaultModel))}`,
+    descriptionForModel: `${providerLabel} main model (${defaultModel})`,
+  })
+
+  for (const preset of getProviderModelPresets(provider)) {
+    if (seen.has(preset.value)) {
+      continue
+    }
+    seen.add(preset.value)
+    options.push({
+      value: preset.value,
+      label: preset.label,
+      description: preset.description,
+      descriptionForModel: `${providerLabel} model (${preset.value})`,
+    })
+  }
+
+  return options
 }
 
 export function getDefaultOptionForUser(fastMode = false): ModelOption {
@@ -269,6 +328,10 @@ function getOpusPlanOption(): ModelOption {
 // @[MODEL LAUNCH]: Update the model picker lists below to include/reorder options for the new model.
 // Each user tier (ant, Max/Team Premium, Pro/Team Standard/Enterprise, PAYG 1P, PAYG 3P) has its own list.
 function getModelOptionsBase(fastMode = false): ModelOption[] {
+  if (isOpenAICompatibleProvider(getAPIProvider())) {
+    return getNonAnthropicProviderOptions()
+  }
+
   if (process.env.USER_TYPE === 'ant') {
     // Build options from antModels config
     const antModelOptions: ModelOption[] = getAntModels().map(m => ({

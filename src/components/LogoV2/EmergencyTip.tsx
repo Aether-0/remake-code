@@ -44,7 +44,7 @@ type TipOfFeed = {
   color?: 'dim' | 'warning' | 'error';
 };
 const DEFAULT_TIP: TipOfFeed = {
-  tip: '',
+  tip: 'Quick start: /cyber, /recon, /threat-model, /pentest-checklist, /security-review',
   color: 'dim'
 };
 

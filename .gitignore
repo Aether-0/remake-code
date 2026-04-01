@@ -2,3 +2,5 @@ node_modules/
 dist/
 cli
 cli-dev
+CLAUDE.md
+.DS_Store

@@ -1,4 +1,5 @@
 import { feature } from 'bun:bundle';
+import { loadProviderEnvFileIntoProcessEnv } from '../utils/providerEnvFile.js';
 
 // Bugfix for corepack auto-pinning, which adds yarnpkg to peoples' package.jsons
 // eslint-disable-next-line custom-rules/no-top-level-side-effects
@@ -25,6 +26,10 @@ if (feature('ABLATION_BASELINE') && process.env.CLAUDE_CODE_ABLATION_BASELINE) {
   }
 }
 
+// Load persistent provider credentials/defaults from ~/.claude/providers.env
+// before any dynamic imports inspect provider or auth configuration.
+loadProviderEnvFileIntoProcessEnv();
+
 /**
  * Bootstrap entrypoint - checks for special flags before loading the full CLI.
  * All imports are dynamic to minimize module evaluation for fast paths.
@@ -37,7 +42,7 @@ async function main(): Promise<void> {
   if (args.length === 1 && (args[0] === '--version' || args[0] === '-v' || args[0] === '-V')) {
     // MACRO.VERSION is inlined at build time
     // biome-ignore lint/suspicious/noConsole:: intentional console output
-    console.log(`${MACRO.VERSION} (Claude Code)`);
+    console.log(`${MACRO.VERSION} (remake-code)`);
     return;
   }
 

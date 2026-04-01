@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# free-code installer
-# Usage: curl -fsSL https://raw.githubusercontent.com/paoloanzn/free-code/main/install.sh | bash
+# remake-code installer
+# Local usage: ./install.sh
+# Remote usage: REMAKE_CODE_REPO=https://github.com/<your-user>/remake-code.git curl -fsSL <raw-install-url> | bash
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -12,8 +13,9 @@ BOLD='\033[1m'
 DIM='\033[2m'
 RESET='\033[0m'
 
-REPO="https://github.com/paoloanzn/free-code.git"
-INSTALL_DIR="$HOME/free-code"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="${REMAKE_CODE_REPO:-}"
+INSTALL_DIR="${REMAKE_CODE_DIR:-$HOME/remake-code}"
 BUN_MIN_VERSION="1.3.11"
 
 info()  { printf "${CYAN}[*]${RESET} %s\n" "$*"; }
@@ -23,17 +25,17 @@ fail()  { printf "${RED}[x]${RESET} %s\n" "$*"; exit 1; }
 
 header() {
   echo ""
-  printf "${BOLD}${CYAN}"
+  printf "${BOLD}${RED}"
   cat << 'ART'
-   ___                            _
-  / _|_ __ ___  ___        ___ __| | ___
- | |_| '__/ _ \/ _ \_____ / __/ _` |/ _ \
- |  _| | |  __/  __/_____| (_| (_| |  __/
- |_| |_|  \___|\___|      \___\__,_|\___|
+   ____                                    __
+  / __ \___  ____ ___  ____ _____  ___    / /___  ____ ___
+ / /_/ / _ \/ __ `__ \/ __ `/ __ \/ _ \  / / __ \/ __ `__ \
+/ _, _/  __/ / / / / / /_/ / / / /  __/ / / /_/ / / / / / /
+/_/ |_|\___/_/ /_/ /_/\__,_/_/ /_/\___(_)_/\____/_/ /_/ /_/
 
 ART
   printf "${RESET}"
-  printf "${DIM}  The free build of Claude Code${RESET}\n"
+  printf "${DIM}  remake-code // operator console${RESET}\n"
   echo ""
 }
 
@@ -96,7 +98,18 @@ install_bun() {
 # Clone & build
 # -------------------------------------------------------------------
 
-clone_repo() {
+prepare_source() {
+  if [ -f "$SCRIPT_DIR/package.json" ] && [ -d "$SCRIPT_DIR/src" ]; then
+    INSTALL_DIR="$SCRIPT_DIR"
+    ok "Using local checkout: $INSTALL_DIR"
+    return
+  fi
+
+  if [ -z "$REPO" ]; then
+    fail "No repository URL configured.
+Set REMAKE_CODE_REPO to your published GitHub repository URL and run again."
+  fi
+
   if [ -d "$INSTALL_DIR" ]; then
     warn "$INSTALL_DIR already exists"
     if [ -d "$INSTALL_DIR/.git" ]; then
@@ -120,7 +133,7 @@ install_deps() {
 }
 
 build_binary() {
-  info "Building free-code (all experimental features enabled)..."
+  info "Building remake-code (evil theme default, all experimental features enabled)..."
   cd "$INSTALL_DIR"
   bun run build:dev:full
   ok "Binary built: $INSTALL_DIR/cli-dev"
@@ -130,8 +143,8 @@ link_binary() {
   local link_dir="$HOME/.local/bin"
   mkdir -p "$link_dir"
 
-  ln -sf "$INSTALL_DIR/cli-dev" "$link_dir/free-code"
-  ok "Symlinked: $link_dir/free-code"
+  ln -sf "$INSTALL_DIR/cli-dev" "$link_dir/remake-code"
+  ok "Symlinked: $link_dir/remake-code"
 
   if ! echo "$PATH" | tr ':' '\n' | grep -qx "$link_dir"; then
     warn "$link_dir is not on your PATH"
@@ -155,7 +168,7 @@ check_git
 check_bun
 echo ""
 
-clone_repo
+prepare_source
 install_deps
 build_binary
 link_binary
@@ -164,16 +177,19 @@ echo ""
 printf "${GREEN}${BOLD}  Installation complete!${RESET}\n"
 echo ""
 printf "  ${BOLD}Run it:${RESET}\n"
-printf "    ${CYAN}free-code${RESET}                          # interactive REPL\n"
-printf "    ${CYAN}free-code -p \"your prompt\"${RESET}          # one-shot mode\n"
+printf "    ${CYAN}remake-code${RESET}                        # interactive REPL\n"
+printf "    ${CYAN}remake-code -p \"your prompt\"${RESET}        # one-shot mode\n"
 echo ""
-printf "  ${BOLD}Set your API key:${RESET}\n"
-printf "    ${CYAN}export ANTHROPIC_API_KEY=\"sk-ant-...\"${RESET}\n"
+printf "  ${BOLD}Configure a provider:${RESET}\n"
+printf "    ${CYAN}remake-code${RESET}\n"
+printf "    ${CYAN}/provider setup openai <api-key> gpt-5.2-codex${RESET}\n"
+printf "    ${CYAN}/provider setup gemini <api-key> gemini-2.5-pro${RESET}\n"
+printf "    ${CYAN}/provider setup anthropic <api-key>${RESET}\n"
 echo ""
-printf "  ${BOLD}Or log in with Claude.ai:${RESET}\n"
-printf "    ${CYAN}free-code /login${RESET}\n"
+printf "  ${BOLD}Environment alternative:${RESET}\n"
+printf "    ${CYAN}export OPENAI_API_KEY=\"sk-...\"${RESET}\n"
 echo ""
 printf "  ${DIM}Source: $INSTALL_DIR${RESET}\n"
 printf "  ${DIM}Binary: $INSTALL_DIR/cli-dev${RESET}\n"
-printf "  ${DIM}Link:   ~/.local/bin/free-code${RESET}\n"
+printf "  ${DIM}Link:   ~/.local/bin/remake-code${RESET}\n"
 echo ""

@@ -23,7 +23,14 @@ import { getModelStrings, resolveOverriddenModel } from './modelStrings.js'
 import { formatModelPricing, getOpus46CostTier } from '../modelCost.js'
 import { getSettings_DEPRECATED } from '../settings/settings.js'
 import type { PermissionMode } from '../permissions/PermissionMode.js'
-import { getAPIProvider } from './providers.js'
+import {
+  getAPIProvider,
+  getDefaultProviderFastModel,
+  getDefaultProviderModel,
+  getProviderModelEnvOverride,
+  isModelCompatibleWithProvider,
+  isAnthropicAPIProvider,
+} from './providers.js'
 import { LIGHTNING_BOLT } from '../../constants/figures.js'
 import { isModelAllowed } from './modelAllowlist.js'
 import { type ModelAlias, isModelAlias } from './aliases.js'
@@ -34,6 +41,11 @@ export type ModelName = string
 export type ModelSetting = ModelName | ModelAlias | null
 
 export function getSmallFastModel(): ModelName {
+  const provider = getAPIProvider()
+  const providerFastModel = getDefaultProviderFastModel(provider)
+  if (providerFastModel) {
+    return providerFastModel
+  }
   return process.env.ANTHROPIC_SMALL_FAST_MODEL || getDefaultHaikuModel()
 }
 
@@ -66,7 +78,20 @@ export function getUserSpecifiedModelSetting(): ModelSetting | undefined {
     specifiedModel = modelOverride
   } else {
     const settings = getSettings_DEPRECATED() || {}
-    specifiedModel = process.env.ANTHROPIC_MODEL || settings.model || undefined
+    const provider = getAPIProvider()
+    const providerModelOverride = getProviderModelEnvOverride(provider)
+    const persistedModel = settings.model
+
+    if (providerModelOverride !== undefined) {
+      specifiedModel = providerModelOverride
+    } else if (
+      persistedModel &&
+      isModelCompatibleWithProvider(persistedModel, provider)
+    ) {
+      specifiedModel = persistedModel
+    } else {
+      specifiedModel = undefined
+    }
   }
 
   // Ignore the user-specified model if it's not in the availableModels allowlist.
@@ -103,6 +128,11 @@ export function getBestModel(): ModelName {
 
 // @[MODEL LAUNCH]: Update the default Opus model (3P providers may lag so keep defaults unchanged).
 export function getDefaultOpusModel(): ModelName {
+  const provider = getAPIProvider()
+  const providerModel = getDefaultProviderModel(provider)
+  if (providerModel && !isAnthropicAPIProvider(provider)) {
+    return providerModel
+  }
   if (process.env.ANTHROPIC_DEFAULT_OPUS_MODEL) {
     return process.env.ANTHROPIC_DEFAULT_OPUS_MODEL
   }
@@ -117,6 +147,11 @@ export function getDefaultOpusModel(): ModelName {
 
 // @[MODEL LAUNCH]: Update the default Sonnet model (3P providers may lag so keep defaults unchanged).
 export function getDefaultSonnetModel(): ModelName {
+  const provider = getAPIProvider()
+  const providerModel = getDefaultProviderModel(provider)
+  if (providerModel && !isAnthropicAPIProvider(provider)) {
+    return providerModel
+  }
   if (process.env.ANTHROPIC_DEFAULT_SONNET_MODEL) {
     return process.env.ANTHROPIC_DEFAULT_SONNET_MODEL
   }
@@ -129,6 +164,11 @@ export function getDefaultSonnetModel(): ModelName {
 
 // @[MODEL LAUNCH]: Update the default Haiku model (3P providers may lag so keep defaults unchanged).
 export function getDefaultHaikuModel(): ModelName {
+  const provider = getAPIProvider()
+  const providerFastModel = getDefaultProviderFastModel(provider)
+  if (providerFastModel && !isAnthropicAPIProvider(provider)) {
+    return providerFastModel
+  }
   if (process.env.ANTHROPIC_DEFAULT_HAIKU_MODEL) {
     return process.env.ANTHROPIC_DEFAULT_HAIKU_MODEL
   }
@@ -176,6 +216,11 @@ export function getRuntimeMainLoopModel(params: {
  * @returns The default model setting to use
  */
 export function getDefaultMainLoopModelSetting(): ModelName | ModelAlias {
+  const provider = getAPIProvider()
+  const providerModel = getDefaultProviderModel(provider)
+  if (providerModel && !isAnthropicAPIProvider(provider)) {
+    return providerModel
+  }
   // Ants default to defaultModel from flag config, or Opus 1M if not configured
   if (process.env.USER_TYPE === 'ant') {
     return (

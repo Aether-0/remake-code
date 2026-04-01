@@ -17,7 +17,7 @@ type ThemeContextValue = {
 };
 
 // Non-'auto' default so useTheme() works without a provider (tests, tooling).
-const DEFAULT_THEME: ThemeName = 'dark';
+const DEFAULT_THEME: ThemeName = 'cyber';
 const ThemeContext = createContext<ThemeContextValue>({
   themeSetting: DEFAULT_THEME,
   setThemeSetting: () => {},

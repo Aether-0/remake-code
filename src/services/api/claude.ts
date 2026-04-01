@@ -23,6 +23,7 @@ import { randomUUID } from 'crypto'
 import {
   getAPIProvider,
   isFirstPartyAnthropicBaseUrl,
+  isOpenAICompatibleProvider,
 } from 'src/utils/model/providers.js'
 import {
   getAttributionHeader,
@@ -235,6 +236,10 @@ import {
   getAssistantMessageFromError,
   getErrorMessageIfRefusal,
 } from './errors.js'
+import {
+  queryOpenAICompatibleModel,
+  verifyOpenAICompatibleApiKey,
+} from './openaiCompatible.js'
 import {
   EMPTY_USAGE,
   type GlobalCacheStrategy,
@@ -531,6 +536,10 @@ export async function verifyApiKey(
   apiKey: string,
   isNonInteractiveSession: boolean,
 ): Promise<boolean> {
+  if (isOpenAICompatibleProvider(getAPIProvider())) {
+    return verifyOpenAICompatibleApiKey(apiKey, isNonInteractiveSession)
+  }
+
   // Skip API verification if running in print mode (isNonInteractiveSession)
   if (isNonInteractiveSession) {
     return true
@@ -721,6 +730,16 @@ export async function queryModelWithoutStreaming({
   signal: AbortSignal
   options: Options
 }): Promise<AssistantMessage> {
+  if (isOpenAICompatibleProvider(getAPIProvider())) {
+    return queryOpenAICompatibleModel({
+      messages,
+      systemPrompt,
+      tools,
+      signal,
+      options,
+    })
+  }
+
   // Store the assistant message but continue consuming the generator to ensure
   // logAPISuccessAndDuration gets called (which happens after all yields)
   let assistantMessage: AssistantMessage | undefined
@@ -767,6 +786,17 @@ export async function* queryModelWithStreaming({
   StreamEvent | AssistantMessage | SystemAPIErrorMessage,
   void
 > {
+  if (isOpenAICompatibleProvider(getAPIProvider())) {
+    yield await queryOpenAICompatibleModel({
+      messages,
+      systemPrompt,
+      tools,
+      signal,
+      options,
+    })
+    return
+  }
+
   return yield* withStreamingVCR(messages, async function* () {
     yield* queryModel(
       messages,

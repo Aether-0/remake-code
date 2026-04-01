@@ -195,10 +195,14 @@ Begin your analysis now. Do this in 3 steps:
 
 Your final reply must contain the markdown report and nothing else.`
 
-export default createMovedToPluginCommand({
+const securityReview = createMovedToPluginCommand({
   name: 'security-review',
+  aliases: ['sec-review', 'appsec-review'],
   description:
     'Complete a security review of the pending changes on the current branch',
+  argumentHint: '[optional scope note]',
+  whenToUse:
+    'Use when you want a branch or PR reviewed specifically for high-confidence security bugs introduced by the current diff.',
   progressMessage: 'analyzing code changes for security risks',
   pluginName: 'security-review',
   pluginCommand: 'security-review',
@@ -241,3 +245,5 @@ export default createMovedToPluginCommand({
     ]
   },
 })
+
+export default securityReview

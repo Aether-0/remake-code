@@ -90,12 +90,16 @@ export type Theme = {
 }
 
 export const THEME_NAMES = [
+  'cyber',
+  'evil',
   'dark',
   'light',
-  'light-daltonized',
   'dark-daltonized',
-  'light-ansi',
+  'light-daltonized',
+  'cyber-ansi',
+  'evil-ansi',
   'dark-ansi',
+  'light-ansi',
 ] as const
 
 /** A renderable theme. Always resolvable to a concrete color palette. */
@@ -357,6 +361,85 @@ const darkAnsiTheme: Theme = {
 }
 
 /**
+ * High-contrast crimson ANSI theme for the remake-code "evil" look.
+ */
+const evilAnsiTheme: Theme = {
+  ...darkAnsiTheme,
+  autoAccept: 'ansi:redBright',
+  bashBorder: 'ansi:redBright',
+  claude: 'ansi:redBright',
+  startupAccent: 'ansi:redBright',
+  claudeShimmer: 'ansi:yellowBright',
+  claudeBlue_FOR_SYSTEM_SPINNER: 'ansi:red',
+  claudeBlueShimmer_FOR_SYSTEM_SPINNER: 'ansi:redBright',
+  permission: 'ansi:redBright',
+  permissionShimmer: 'ansi:yellowBright',
+  planMode: 'ansi:yellow',
+  ide: 'ansi:white',
+  promptBorder: 'ansi:red',
+  promptBorderShimmer: 'ansi:redBright',
+  suggestion: 'ansi:yellowBright',
+  remember: 'ansi:yellowBright',
+  background: 'ansi:red',
+  error: 'ansi:redBright',
+  warning: 'ansi:yellowBright',
+  warningShimmer: 'ansi:yellowBright',
+  clawd_body: 'ansi:redBright',
+  userMessageBackground: 'ansi:black',
+  userMessageBackgroundHover: 'ansi:blackBright',
+  messageActionsBackground: 'ansi:blackBright',
+  selectionBg: 'ansi:red',
+  bashMessageBackgroundColor: 'ansi:black',
+  memoryBackgroundColor: 'ansi:black',
+  rate_limit_fill: 'ansi:redBright',
+  rate_limit_empty: 'ansi:red',
+  fastMode: 'ansi:yellowBright',
+  fastModeShimmer: 'ansi:yellowBright',
+  briefLabelYou: 'ansi:whiteBright',
+  briefLabelClaude: 'ansi:redBright',
+}
+
+/**
+ * Neon green ANSI theme for a cyber-security console look.
+ */
+const cyberAnsiTheme: Theme = {
+  ...darkAnsiTheme,
+  autoAccept: 'ansi:greenBright',
+  bashBorder: 'ansi:green',
+  claude: 'ansi:greenBright',
+  startupAccent: 'ansi:greenBright',
+  claudeShimmer: 'ansi:cyanBright',
+  claudeBlue_FOR_SYSTEM_SPINNER: 'ansi:cyanBright',
+  claudeBlueShimmer_FOR_SYSTEM_SPINNER: 'ansi:cyanBright',
+  permission: 'ansi:cyanBright',
+  permissionShimmer: 'ansi:cyanBright',
+  planMode: 'ansi:blueBright',
+  ide: 'ansi:cyan',
+  promptBorder: 'ansi:green',
+  promptBorderShimmer: 'ansi:greenBright',
+  suggestion: 'ansi:cyanBright',
+  remember: 'ansi:cyanBright',
+  background: 'ansi:green',
+  success: 'ansi:greenBright',
+  warning: 'ansi:yellowBright',
+  merged: 'ansi:greenBright',
+  warningShimmer: 'ansi:yellowBright',
+  clawd_body: 'ansi:greenBright',
+  userMessageBackground: 'ansi:black',
+  userMessageBackgroundHover: 'ansi:blackBright',
+  messageActionsBackground: 'ansi:blackBright',
+  selectionBg: 'ansi:green',
+  bashMessageBackgroundColor: 'ansi:black',
+  memoryBackgroundColor: 'ansi:black',
+  rate_limit_fill: 'ansi:greenBright',
+  rate_limit_empty: 'ansi:green',
+  fastMode: 'ansi:yellowBright',
+  fastModeShimmer: 'ansi:yellowBright',
+  briefLabelYou: 'ansi:cyanBright',
+  briefLabelClaude: 'ansi:greenBright',
+}
+
+/**
  * Light daltonized theme (color-blind friendly) using explicit RGB values
  * to avoid inconsistencies from users' custom terminal ANSI color definitions
  */
@@ -521,6 +604,140 @@ const darkTheme: Theme = {
 }
 
 /**
+ * Crimson-and-ember flagship theme for remake-code.
+ */
+const evilTheme: Theme = {
+  ...darkTheme,
+  autoAccept: 'rgb(214,55,79)',
+  bashBorder: 'rgb(150,32,49)',
+  claude: 'rgb(230,74,94)',
+  startupAccent: 'rgb(230,74,94)',
+  claudeShimmer: 'rgb(255,120,138)',
+  claudeBlue_FOR_SYSTEM_SPINNER: 'rgb(194,63,79)',
+  claudeBlueShimmer_FOR_SYSTEM_SPINNER: 'rgb(224,111,126)',
+  permission: 'rgb(230,74,94)',
+  permissionShimmer: 'rgb(255,131,146)',
+  planMode: 'rgb(184,116,56)',
+  ide: 'rgb(200,122,90)',
+  promptBorder: 'rgb(124,56,69)',
+  promptBorderShimmer: 'rgb(166,84,101)',
+  suggestion: 'rgb(246,171,84)',
+  remember: 'rgb(246,171,84)',
+  background: 'rgb(163,29,51)',
+  success: 'rgb(120,204,135)',
+  error: 'rgb(255,104,126)',
+  warning: 'rgb(246,171,84)',
+  merged: 'rgb(196,58,82)',
+  warningShimmer: 'rgb(255,201,122)',
+  diffAdded: 'rgb(25,66,44)',
+  diffRemoved: 'rgb(92,20,34)',
+  diffAddedDimmed: 'rgb(48,70,57)',
+  diffRemovedDimmed: 'rgb(81,46,55)',
+  diffAddedWord: 'rgb(88,206,113)',
+  diffRemovedWord: 'rgb(234,98,120)',
+  red_FOR_SUBAGENTS_ONLY: 'rgb(240,72,96)',
+  green_FOR_SUBAGENTS_ONLY: 'rgb(90,198,115)',
+  yellow_FOR_SUBAGENTS_ONLY: 'rgb(246,171,84)',
+  orange_FOR_SUBAGENTS_ONLY: 'rgb(255,144,54)',
+  chromeYellow: 'rgb(246,171,84)',
+  clawd_body: 'rgb(255,92,115)',
+  userMessageBackground: 'rgb(34, 16, 22)',
+  userMessageBackgroundHover: 'rgb(51, 24, 32)',
+  messageActionsBackground: 'rgb(42, 18, 27)',
+  selectionBg: 'rgb(92, 27, 44)',
+  bashMessageBackgroundColor: 'rgb(25, 11, 16)',
+  memoryBackgroundColor: 'rgb(31, 13, 19)',
+  rate_limit_fill: 'rgb(230,74,94)',
+  rate_limit_empty: 'rgb(84,25,38)',
+  fastMode: 'rgb(255,144,54)',
+  fastModeShimmer: 'rgb(255,190,118)',
+  briefLabelYou: 'rgb(219,219,219)',
+  briefLabelClaude: 'rgb(230,74,94)',
+  rainbow_red: 'rgb(255,104,126)',
+  rainbow_orange: 'rgb(246,171,84)',
+  rainbow_yellow: 'rgb(255,214,102)',
+  rainbow_green: 'rgb(120,204,135)',
+  rainbow_blue: 'rgb(129,164,255)',
+  rainbow_indigo: 'rgb(169,131,255)',
+  rainbow_violet: 'rgb(222,130,173)',
+  rainbow_red_shimmer: 'rgb(255,155,171)',
+  rainbow_orange_shimmer: 'rgb(255,204,142)',
+  rainbow_yellow_shimmer: 'rgb(255,231,156)',
+  rainbow_green_shimmer: 'rgb(171,226,182)',
+  rainbow_blue_shimmer: 'rgb(178,201,255)',
+  rainbow_indigo_shimmer: 'rgb(209,189,255)',
+  rainbow_violet_shimmer: 'rgb(244,177,209)',
+}
+
+/**
+ * Flagship cyber-security theme: neon green, cyan, and amber on black.
+ */
+const cyberTheme: Theme = {
+  ...darkTheme,
+  autoAccept: 'rgb(0,214,143)',
+  bashBorder: 'rgb(0,163,104)',
+  claude: 'rgb(32,236,161)',
+  startupAccent: 'rgb(0,255,163)',
+  claudeShimmer: 'rgb(146,255,214)',
+  claudeBlue_FOR_SYSTEM_SPINNER: 'rgb(70,221,255)',
+  claudeBlueShimmer_FOR_SYSTEM_SPINNER: 'rgb(168,245,255)',
+  permission: 'rgb(70,221,255)',
+  permissionShimmer: 'rgb(168,245,255)',
+  planMode: 'rgb(118,182,255)',
+  ide: 'rgb(70,221,255)',
+  promptBorder: 'rgb(0,96,72)',
+  promptBorderShimmer: 'rgb(0,148,111)',
+  suggestion: 'rgb(70,221,255)',
+  remember: 'rgb(70,221,255)',
+  background: 'rgb(0,170,120)',
+  success: 'rgb(61,255,140)',
+  error: 'rgb(255,102,112)',
+  warning: 'rgb(255,196,87)',
+  merged: 'rgb(0,214,143)',
+  warningShimmer: 'rgb(255,223,150)',
+  diffAdded: 'rgb(10,60,39)',
+  diffRemoved: 'rgb(83,24,31)',
+  diffAddedDimmed: 'rgb(34,74,54)',
+  diffRemovedDimmed: 'rgb(70,42,47)',
+  diffAddedWord: 'rgb(61,255,140)',
+  diffRemovedWord: 'rgb(255,123,134)',
+  red_FOR_SUBAGENTS_ONLY: 'rgb(255,90,90)',
+  blue_FOR_SUBAGENTS_ONLY: 'rgb(70,221,255)',
+  green_FOR_SUBAGENTS_ONLY: 'rgb(0,214,143)',
+  yellow_FOR_SUBAGENTS_ONLY: 'rgb(255,196,87)',
+  orange_FOR_SUBAGENTS_ONLY: 'rgb(255,144,54)',
+  cyan_FOR_SUBAGENTS_ONLY: 'rgb(70,221,255)',
+  chromeYellow: 'rgb(255,196,87)',
+  clawd_body: 'rgb(0,255,163)',
+  userMessageBackground: 'rgb(8, 19, 17)',
+  userMessageBackgroundHover: 'rgb(14, 30, 26)',
+  messageActionsBackground: 'rgb(12, 34, 32)',
+  selectionBg: 'rgb(0, 76, 64)',
+  bashMessageBackgroundColor: 'rgb(6, 13, 12)',
+  memoryBackgroundColor: 'rgb(10, 22, 21)',
+  rate_limit_fill: 'rgb(0,214,143)',
+  rate_limit_empty: 'rgb(0,76,58)',
+  fastMode: 'rgb(255,196,87)',
+  fastModeShimmer: 'rgb(255,226,152)',
+  briefLabelYou: 'rgb(118,182,255)',
+  briefLabelClaude: 'rgb(0,255,163)',
+  rainbow_red: 'rgb(255,102,112)',
+  rainbow_orange: 'rgb(255,167,76)',
+  rainbow_yellow: 'rgb(255,219,102)',
+  rainbow_green: 'rgb(61,255,140)',
+  rainbow_blue: 'rgb(70,221,255)',
+  rainbow_indigo: 'rgb(118,182,255)',
+  rainbow_violet: 'rgb(122,229,203)',
+  rainbow_red_shimmer: 'rgb(255,155,164)',
+  rainbow_orange_shimmer: 'rgb(255,208,142)',
+  rainbow_yellow_shimmer: 'rgb(255,239,168)',
+  rainbow_green_shimmer: 'rgb(166,255,199)',
+  rainbow_blue_shimmer: 'rgb(180,244,255)',
+  rainbow_indigo_shimmer: 'rgb(191,217,255)',
+  rainbow_violet_shimmer: 'rgb(188,248,235)',
+}
+
+/**
  * Dark daltonized theme (color-blind friendly) using explicit RGB values
  * to avoid inconsistencies from users' custom terminal ANSI color definitions
  */
@@ -604,8 +821,16 @@ const darkDaltonizedTheme: Theme = {
 
 export function getTheme(themeName: ThemeName): Theme {
   switch (themeName) {
+    case 'cyber':
+      return cyberTheme
+    case 'evil':
+      return evilTheme
     case 'light':
       return lightTheme
+    case 'cyber-ansi':
+      return cyberAnsiTheme
+    case 'evil-ansi':
+      return evilAnsiTheme
     case 'light-ansi':
       return lightAnsiTheme
     case 'dark-ansi':
@@ -615,7 +840,7 @@ export function getTheme(themeName: ThemeName): Theme {
     case 'dark-daltonized':
       return darkDaltonizedTheme
     default:
-      return darkTheme
+      return cyberTheme
   }
 }
 
