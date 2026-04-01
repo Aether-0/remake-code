@@ -3,7 +3,7 @@ set -euo pipefail
 
 # remake-code installer
 # Local usage: ./install.sh
-# Remote usage: REMAKE_CODE_REPO=https://github.com/<your-user>/remake-code.git curl -fsSL <raw-install-url> | bash
+# Remote usage: REMAKE_CODE_REPO=https://github.com/Aether-0/remake-code.git curl -fsSL <raw-install-url> | bash
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
