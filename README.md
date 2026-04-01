@@ -52,7 +52,7 @@ curl -fsSL https://bun.sh/install | bash
 ### Clone and build
 
 ```bash
-git clone <your-repo-url> remake-code
+git clone https://github.com/Aether-0/remake-code.git
 cd remake-code
 bun install
 bun run build
